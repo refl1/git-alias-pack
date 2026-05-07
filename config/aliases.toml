@@ -1,0 +1,31 @@
+# Git alias catalog consumed by install.sh.
+# Keep each command on one line; the installer copies values into [alias].
+# Alias names become git subcommands: git st, git lg, and so on.
+
+[meta]
+name = "git-alias-pack"
+description = "Curated Git aliases and a non-fast-forward push guard"
+
+[aliases]
+st = "status --short --branch"
+co = "checkout"
+sw = "switch"
+br = "branch --sort=-committerdate --format='%(refname:short) %(committerdate:relative)'"
+lg = "log --graph --oneline --decorate --all"
+ll = "log --pretty=format:'%h %ad %s' --date=short -n 20"
+amend = "commit --amend --no-edit"
+unstage = "restore --staged --"
+last = "log -1 --stat"
+prune = "fetch --prune"
+undo = "reset --soft HEAD~1"
+root = "rev-parse --show-toplevel"
+authors = "shortlog -sn --all"
+pushf = "push --force-with-lease"
+difft = "diff --stat"
+showf = "show --stat --oneline"
+recent = "branch --sort=-committerdate --format='%(refname:short)'"
+
+[guard]
+# The hook checks every branch, not only the protected names below.
+protected = ["main", "master"]
+allow_env = "ALLOW_FORCE_PUSH"
