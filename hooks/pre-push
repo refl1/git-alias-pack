@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+allow_env="ALLOW_FORCE_PUSH"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in
+    0000000000000000000000000000000000000000) continue ;;
+  esac
+  case "$remote_sha" in
+    0000000000000000000000000000000000000000) continue ;;
+  esac
+  if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    printf 'remote commit %s is not available locally; fetch first\n' "$remote_sha" >&2
+    exit 1
+  fi
+  if git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+    continue
+  fi
+  branch="${remote_ref#refs/heads/}"
+  if [ "${ALLOW_FORCE_PUSH:-0}" = "1" ]; then
+    printf 'force-push allowed by %s for %s\n' "$allow_env" "$branch" >&2
+    continue
+  fi
+  printf 'blocked non-fast-forward push to %s\n' "$branch" >&2
+  printf 're-run with %s=1 if intentional\n' "$allow_env" >&2
+  exit 1
+done
